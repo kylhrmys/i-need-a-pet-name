@@ -392,6 +392,7 @@ export default function PetNamesLanding() {
                             onNext={() => selectRelativeName(1)}
                             hasPrevious={hasPreviousName}
                             hasNext={hasNextName}
+                            namesColumnHeightClass={namesColumnHeightClass}
                           />
                         ) : null}
 
@@ -410,6 +411,7 @@ export default function PetNamesLanding() {
                             onNext={() => selectRelativeName(1)}
                             hasPrevious={hasPreviousName}
                             hasNext={hasNextName}
+                            namesColumnHeightClass={namesColumnHeightClass}
                           />
                         ) : null}
                       </div>

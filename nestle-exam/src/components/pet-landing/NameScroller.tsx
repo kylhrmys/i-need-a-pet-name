@@ -40,9 +40,13 @@ export function NameScroller({
           const slotWrapperClass = isMiddleSlot
             ? "flex h-[80px] items-center justify-center"
             : "flex h-[60px] items-center justify-center";
-          const slotTextClass = isActive
-            ? "font-['Roboto_Slab'] text-[80px] font-normal leading-none"
-            : "font-roboto-slab-light text-[60px] leading-none";
+          const slotTextClass = isDefinitionOpen
+            ? isActive
+              ? "font-['Roboto_Slab'] text-[45px] font-normal leading-none"
+              : "font-roboto-slab-light text-[35px] leading-none"
+            : isActive
+              ? "font-['Roboto_Slab'] text-[80px] font-normal leading-none"
+              : "font-roboto-slab-light text-[60px] leading-none";
 
           if (!petName) {
             return (
