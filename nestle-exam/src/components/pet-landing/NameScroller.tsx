@@ -24,8 +24,8 @@ export function NameScroller({
       className={[
         "overflow-hidden overscroll-contain text-center select-none",
         !isDefinitionOpen
-          ? "flex-1 min-w-[220px] sm:min-w-[250px] lg:min-w-[320px]"
-          : "min-w-[200px] pr-2 sm:min-w-[230px] lg:min-w-[250px]",
+          ? "flex-1 min-w-[220px] sm:min-w-[250px] md:min-w-[210px] lg:min-w-[320px]"
+          : "min-w-[200px] pr-2 sm:min-w-[230px] md:min-w-[175px] lg:min-w-[250px]",
         namesColumnHeightClass,
       ].join(" ")}
     >
@@ -38,15 +38,15 @@ export function NameScroller({
           const isActive = index === middleVisibleIndex && !!petName;
           const isMiddleSlot = index === middleVisibleIndex;
           const slotWrapperClass = isMiddleSlot
-            ? "flex h-[80px] items-center justify-center"
-            : "flex h-[60px] items-center justify-center";
+            ? "flex h-[80px] items-center justify-center md:h-[60px] lg:h-[80px]"
+            : "flex h-[60px] items-center justify-center md:h-[45px] lg:h-[60px]";
           const slotTextClass = isDefinitionOpen
             ? isActive
-              ? "font-['Roboto_Slab'] text-[45px] font-normal leading-none"
-              : "font-roboto-slab-light text-[35px] leading-none"
+              ? "font-['Roboto_Slab'] text-[45px] font-normal leading-none md:text-[34px] lg:text-[45px]"
+              : "font-roboto-slab-light text-[35px] leading-none md:text-[26px] lg:text-[35px]"
             : isActive
-              ? "font-['Roboto_Slab'] text-[80px] font-normal leading-none"
-              : "font-roboto-slab-light text-[60px] leading-none";
+              ? "font-['Roboto_Slab'] text-[80px] font-normal leading-none md:text-[60px] lg:text-[80px]"
+              : "font-roboto-slab-light text-[60px] leading-none md:text-[45px] lg:text-[60px]";
 
           if (!petName) {
             return (

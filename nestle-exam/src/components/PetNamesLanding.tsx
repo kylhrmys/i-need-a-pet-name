@@ -349,22 +349,22 @@ export default function PetNamesLanding() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -12 }}
                   transition={{ duration: 0.24, ease: "easeOut" }}
-                  className="mt-10 grid items-start gap-8 lg:mt-14 lg:grid-cols-[minmax(220px,320px)_1fr] lg:gap-12 xl:grid-cols-[minmax(240px,360px)_1fr] xl:gap-16"
+                  className="mt-10 grid items-start gap-8 md:mt-12 md:grid-cols-[minmax(180px,240px)_1fr] md:gap-8 lg:mt-14 lg:grid-cols-[minmax(220px,320px)_1fr] lg:gap-12 xl:grid-cols-[minmax(240px,360px)_1fr] xl:gap-16"
                 >
                   <div
                     className={[
-                      "order-2 flex items-start justify-center lg:order-1 lg:justify-start",
-                      !isDefinitionOpen ? "lg:col-span-2" : "",
+                      "order-2 flex items-start justify-center md:order-1 md:justify-start",
+                      !isDefinitionOpen ? "md:col-span-2" : "",
                     ].join(" ")}
                   >
                     {isLoadingNames ? (
-                      <div className="w-full max-w-[420px] text-center lg:text-left">
+                      <div className="w-full max-w-[420px] text-center md:text-left">
                         <p className="text-[22px] text-[#8e8780] sm:text-[28px]">
                           Loading {selectedLetter} names...
                         </p>
                       </div>
                     ) : namesError ? (
-                      <div className="w-full max-w-[520px] text-center lg:text-left">
+                      <div className="w-full max-w-[520px] text-center md:text-left">
                         <p className="text-[18px] text-[#b54b4b] sm:text-[22px]">
                           {namesError}
                         </p>
@@ -372,16 +372,16 @@ export default function PetNamesLanding() {
                     ) : filteredNames.length ? (
                       <div
                         className={[
-                          "flex items-center gap-6 sm:gap-8 lg:gap-10 xl:gap-12",
+                          "flex items-center gap-6 sm:gap-8 md:gap-5 lg:gap-10 xl:gap-12",
                           !isDefinitionOpen ? "w-full justify-between" : "",
                         ].join(" ")}
                       >
                         {!isDefinitionOpen ? (
-                          <div className="flex flex-1 justify-center pr-1 sm:pr-2 lg:justify-start lg:pl-2 lg:pr-6">
+                          <div className="flex flex-1 justify-center pr-1 sm:pr-2 md:justify-start md:pl-1 md:pr-3 lg:pl-2 lg:pr-6">
                             <img
                               src="/Andromeda-dog.png"
                               alt="Dog preview for the selected pet names"
-                              className="h-auto w-[270px] max-w-[74vw] min-w-0 sm:w-[340px] lg:w-[385px] xl:w-[415px]"
+                              className="h-auto w-[270px] max-w-[74vw] min-w-0 sm:w-[340px] md:w-[255px] lg:w-[385px] xl:w-[415px]"
                             />
                           </div>
                         ) : null}
@@ -416,7 +416,7 @@ export default function PetNamesLanding() {
                         ) : null}
                       </div>
                     ) : (
-                      <div className="w-full max-w-[520px] text-center lg:text-left">
+                      <div className="w-full max-w-[520px] text-center md:text-left">
                         <p className="text-[18px] text-[#8e8780] sm:text-[22px]">
                           No {selectedGender.toLowerCase()} pet names found for
                           the letter {selectedLetter}.
@@ -426,7 +426,7 @@ export default function PetNamesLanding() {
                   </div>
 
                   <div
-                    className="order-1 overscroll-contain lg:order-2"
+                    className="order-1 overscroll-contain md:order-2"
                     onWheel={isDefinitionOpen ? handleNamesWheel : undefined}
                   >
                     <AnimatePresence mode="wait" initial={false}>
