@@ -1,14 +1,5 @@
 import { create } from "zustand";
-
-type PetGender = "Male" | "Female" | "Both";
-type FilterGroup =
-  | "Famous"
-  | "Pet's Size"
-  | "Joyful"
-  | "Funny"
-  | "Food And Drinks"
-  | "International"
-  | "Others";
+import type { FilterGroup, PetGender } from "../types/pet";
 
 type PetLandingStore = {
   selectedGender: PetGender;

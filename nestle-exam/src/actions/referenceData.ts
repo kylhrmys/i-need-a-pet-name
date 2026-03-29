@@ -1,11 +1,7 @@
+import type { Category } from "../types/pet";
+
 type LettersResponse = {
   data: string[];
-};
-
-type Category = {
-  id: string;
-  name: string;
-  description: string;
 };
 
 type CategoriesResponse = {

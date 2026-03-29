@@ -1,6 +1,6 @@
 import { useState, type ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { FilterGroup } from "../../stores/usePetLandingStore";
+import type { FilterGroup } from "../../types/pet";
 import { FilterBar } from "./FilterBar";
 import {
   categoriesByFilter,

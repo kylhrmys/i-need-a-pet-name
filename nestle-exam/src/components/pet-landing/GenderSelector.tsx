@@ -1,4 +1,4 @@
-import type { PetGender } from "../../stores/usePetLandingStore";
+import type { PetGender } from "../../types/pet";
 
 type GenderSelectorProps = {
   genders: PetGender[];

@@ -1,11 +1,4 @@
-export type PetName = {
-  id: string;
-  title: string;
-  definition: string;
-  gender: string[];
-  categories: string[];
-};
-
+import type { PetName } from "../types/pet";
 type PetNamesResponse = {
   data: PetName[];
 };
@@ -37,3 +30,5 @@ export async function getPetNames() {
 
   return petNamesPromise;
 }
+
+export type { PetName };

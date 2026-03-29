@@ -1,4 +1,4 @@
-import type { PetName } from "../../actions/petNames";
+import type { PetName } from "../../types/pet";
 import { motion } from "framer-motion";
 import { getGenderSymbol } from "./helpers";
 import { LinkIcon, MessengerIcon, TwitterIcon } from "./icons";

@@ -1,7 +1,6 @@
-import type { PetName } from "../actions/petNames";
-import type { PetGender } from "../stores/usePetLandingStore";
+import type { ApiPetGender, PetGender, PetName } from "../types/pet";
 
-const genderMap: Record<Exclude<PetGender, "Both">, "M" | "F"> = {
+const genderMap: Record<Exclude<PetGender, "Both">, ApiPetGender> = {
   Male: "M",
   Female: "F",
 };

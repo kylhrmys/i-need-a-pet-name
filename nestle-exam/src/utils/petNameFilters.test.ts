@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { filterPetNames } from "./petNameFilters";
-import type { PetName } from "../actions/petNames";
+import type { PetName } from "../types/pet";
 
 const mockNames: PetName[] = [
   {

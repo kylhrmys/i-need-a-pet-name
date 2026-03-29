@@ -1,4 +1,4 @@
-import type { FilterGroup } from "../../stores/usePetLandingStore";
+import type { FilterGroup } from "../../types/pet";
 import { AnimatePresence, motion } from "framer-motion";
 import { Chevron } from "./icons";
 

@@ -1,4 +1,4 @@
-import type { FilterGroup, PetGender } from "../../stores/usePetLandingStore";
+import type { FilterGroup, PetGender } from "../../types/pet";
 
 export const genders: PetGender[] = ["Male", "Female", "Both"];
 

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { PetName } from "../../actions/petNames";
+import type { PetName } from "../../types/pet";
 import { NameDetailsPanel } from "./NameDetailsPanel";
 
 const andromeda: PetName = {

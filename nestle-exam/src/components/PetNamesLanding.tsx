@@ -1,15 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type WheelEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { getPetNames, type PetName } from "../actions/petNames";
-import {
-  getCategories,
-  getLetters,
-  type Category,
-} from "../actions/referenceData";
-import {
-  usePetLandingStore,
-  type FilterGroup,
-} from "../stores/usePetLandingStore";
+import { getPetNames } from "../actions/petNames";
+import { getCategories, getLetters } from "../actions/referenceData";
+import { usePetLandingStore } from "../stores/usePetLandingStore";
+import type { Category, FilterGroup, PetName } from "../types/pet";
 import { filterPetNames } from "../utils/petNameFilters";
 import { AlphabetBar } from "./pet-landing/AlphabetBar";
 import {
