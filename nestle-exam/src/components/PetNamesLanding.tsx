@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type WheelEvent } from "react";
 import { getPetNames, type PetName } from "../actions/petNames";
 import {
+  getCategories,
+  getLetters,
+  type Category,
+} from "../actions/referenceData";
+import {
   usePetLandingStore,
+  type FilterGroup,
   type PetGender,
 } from "../stores/usePetLandingStore";
 
@@ -15,11 +21,81 @@ const filters = [
   "International",
   "Others",
 ] as const;
-const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-const visibleNamesCount = 7;
-const middleVisibleIndex = Math.floor(visibleNamesCount / 2);
+const fallbackAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const defaultVisibleNamesCount = 7;
+const descriptionVisibleNamesCount = 9;
 const wheelDeltaThreshold = 70;
 const wheelCooldownMs = 140;
+
+const fallbackCategoryLabels: Record<string, string> = {
+  "019c8a34-35f2-70b1-b866-69a4921d15a8": "Cartoon",
+  "019c8a34-360e-727f-8ca1-81db96aba0f1": "Disney",
+  "019c8a34-3617-70d5-a0bf-80fcf53288d4": "Classic",
+  "019c8a34-3621-715f-96e3-a9ce5aa5de45": "Funny",
+  "019c8a34-362d-7087-99c4-1a4eb48d3f6b": "Fun",
+  "019c8a34-35ed-737c-acff-a43af999817c": "Tiny",
+  "019c8a34-3624-7028-8af2-b9ad32f57ccb": "Strong",
+  "019c8a34-35fa-71aa-96d2-430cba480210": "Playful",
+  "019c8a34-3602-72a8-9455-e08065e0777f": "Sweet",
+  "019c8a34-3619-7134-a023-806d72219174": "Gentle",
+  "019c8a34-3611-73a8-90ac-bbacd3959385": "Foodie",
+  "019c8a34-3632-730d-abe7-586246a7a24c": "Royal",
+  "019c8a34-360b-735c-88e7-5d86357a91a2": "Nature",
+  "019c8a34-361c-73fb-b8c9-db6b77d32feb": "Dreamy",
+  "019c8a34-3627-7210-8e6c-478589659de5": "Adventurous",
+  "019c8a34-3608-7310-857c-1c05bef421fc": "Elegant",
+  "019c8a34-3629-703f-a33b-e128ebf3945c": "Bold",
+  "019c8a34-361f-73d0-b3e4-ea8c48534146": "Lucky",
+  "019c8a34-35fe-70e0-92dd-bf88d629b6bd": "Cosmic",
+  "019c8a34-3585-7249-b7c2-a4f85945291e": "Vintage",
+  "019c8a34-3635-7045-94b9-50a8908e6c31": "Sporty",
+  "019c8a34-362f-7096-8883-def3ce86d797": "Cozy",
+  "019c8a34-3605-7035-a765-6369f4a01b7b": "Wild",
+  "019c8a34-35f6-70a9-bda7-5f0eaf8a07d5": "Magical",
+  "019c8a34-3614-71a6-b955-df5540ecdfce": "Global",
+};
+
+const categoriesByFilter: Record<FilterGroup, string[]> = {
+  Famous: [
+    "019c8a34-35f2-70b1-b866-69a4921d15a8",
+    "019c8a34-360e-727f-8ca1-81db96aba0f1",
+    "019c8a34-3617-70d5-a0bf-80fcf53288d4",
+    "019c8a34-3632-730d-abe7-586246a7a24c",
+  ],
+  "Pet's Size": [
+    "019c8a34-35ed-737c-acff-a43af999817c",
+    "019c8a34-3624-7028-8af2-b9ad32f57ccb",
+    "019c8a34-3619-7134-a023-806d72219174",
+  ],
+  Joyful: [
+    "019c8a34-35fa-71aa-96d2-430cba480210",
+    "019c8a34-3602-72a8-9455-e08065e0777f",
+    "019c8a34-361c-73fb-b8c9-db6b77d32feb",
+    "019c8a34-361f-73d0-b3e4-ea8c48534146",
+  ],
+  Funny: [
+    "019c8a34-3621-715f-96e3-a9ce5aa5de45",
+    "019c8a34-362d-7087-99c4-1a4eb48d3f6b",
+  ],
+  "Food And Drinks": [
+    "019c8a34-3611-73a8-90ac-bbacd3959385",
+    "019c8a34-362f-7096-8883-def3ce86d797",
+  ],
+  International: [
+    "019c8a34-360b-735c-88e7-5d86357a91a2",
+    "019c8a34-35fe-70e0-92dd-bf88d629b6bd",
+    "019c8a34-3585-7249-b7c2-a4f85945291e",
+    "019c8a34-3614-71a6-b955-df5540ecdfce",
+  ],
+  Others: [
+    "019c8a34-3627-7210-8e6c-478589659de5",
+    "019c8a34-3608-7310-857c-1c05bef421fc",
+    "019c8a34-3629-703f-a33b-e128ebf3945c",
+    "019c8a34-3635-7045-94b9-50a8908e6c31",
+    "019c8a34-3605-7035-a765-6369f4a01b7b",
+    "019c8a34-35f6-70a9-bda7-5f0eaf8a07d5",
+  ],
+};
 
 const genderMap: Record<Exclude<PetGender, "Both">, "M" | "F"> = {
   Male: "M",
@@ -72,7 +148,10 @@ function getDefinitionText(definition: string) {
   }
 
   if (typeof window === "undefined") {
-    return definition.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    return definition
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
   }
 
   const documentFragment = new DOMParser().parseFromString(
@@ -99,11 +178,24 @@ function getGenderSymbol(genders: string[]) {
   return "•";
 }
 
+function getCategoryLabel(categoryId: string) {
+  return fallbackCategoryLabels[categoryId] ?? "Special";
+}
+
 export default function PetNamesLanding() {
-  const { selectedGender, setSelectedGender } = usePetLandingStore();
-  const [selectedFilter, setSelectedFilter] =
-    useState<(typeof filters)[number]>("Famous");
-  const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
+  const {
+    selectedGender,
+    selectedFilter,
+    openFilterGroup,
+    selectedCategoryIds,
+    selectedLetter,
+    setSelectedGender,
+    toggleFilterGroup,
+    toggleSelectedCategoryId,
+    setSelectedLetter,
+  } = usePetLandingStore();
+  const [alphabet, setAlphabet] = useState<string[]>(fallbackAlphabet);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [petNames, setPetNames] = useState<PetName[]>([]);
   const [isLoadingNames, setIsLoadingNames] = useState(false);
   const [namesError, setNamesError] = useState<string | null>(null);
@@ -144,13 +236,60 @@ export default function PetNamesLanding() {
     };
   }, []);
 
+  useEffect(() => {
+    let isMounted = true;
+
+    getCategories()
+      .then((response) => {
+        if (isMounted) {
+          setCategories(response);
+        }
+      })
+      .catch(() => {
+        if (isMounted) {
+          setCategories([]);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const categoryLabelMap = useMemo(() => {
+    const entries = categories.map((category) => [category.id, category.name]);
+
+    return Object.fromEntries(entries) as Record<string, string>;
+  }, [categories]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    getLetters()
+      .then((letters) => {
+        if (isMounted && letters.length) {
+          setAlphabet(letters);
+        }
+      })
+      .catch(() => {
+        if (isMounted) {
+          setAlphabet(fallbackAlphabet);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const filteredNames = useMemo(() => {
     if (!selectedLetter) {
       return [];
     }
 
     const normalizedLetter = selectedLetter.toUpperCase();
-    const apiGender = selectedGender === "Both" ? null : genderMap[selectedGender];
+    const apiGender =
+      selectedGender === "Both" ? null : genderMap[selectedGender];
 
     return petNames.filter((petName) => {
       const matchesLetter = petName.title
@@ -163,12 +302,28 @@ export default function PetNamesLanding() {
       }
 
       if (!apiGender) {
+        if (!selectedCategoryIds.length) {
+          return true;
+        }
+
+        return petName.categories.some((categoryId) =>
+          selectedCategoryIds.includes(categoryId),
+        );
+      }
+
+      if (!petName.gender.includes(apiGender)) {
+        return false;
+      }
+
+      if (!selectedCategoryIds.length) {
         return true;
       }
 
-      return petName.gender.includes(apiGender);
+      return petName.categories.some((categoryId) =>
+        selectedCategoryIds.includes(categoryId),
+      );
     });
-  }, [petNames, selectedGender, selectedLetter]);
+  }, [petNames, selectedCategoryIds, selectedGender, selectedLetter]);
 
   useEffect(() => {
     if (!filteredNames.length) {
@@ -187,13 +342,15 @@ export default function PetNamesLanding() {
 
       return filteredNames[Math.min(3, filteredNames.length - 1)].id;
     });
-
-    setIsDefinitionOpen(false);
   }, [filteredNames]);
 
   const selectedNameIndex = filteredNames.findIndex(
     (petName) => petName.id === selectedNameId,
   );
+  const visibleNamesCount = isDefinitionOpen
+    ? descriptionVisibleNamesCount
+    : defaultVisibleNamesCount;
+  const middleVisibleIndex = Math.floor(visibleNamesCount / 2);
   const selectedPetName =
     selectedNameIndex >= 0 ? filteredNames[selectedNameIndex] : null;
   const selectedDefinition = useMemo(
@@ -210,6 +367,17 @@ export default function PetNamesLanding() {
       .slice(0, 3)
       .map((petName) => petName.title);
   }, [filteredNames, selectedPetName]);
+  const selectedCategoryLabels = useMemo(
+    () =>
+      (selectedPetName?.categories ?? []).map(
+        (categoryId) =>
+          categoryLabelMap[categoryId] ?? getCategoryLabel(categoryId),
+      ),
+    [categoryLabelMap, selectedPetName],
+  );
+  const selectedCategoryHeading = selectedCategoryLabels.length
+    ? selectedCategoryLabels.slice(0, 2).join(" - ")
+    : selectedFilter;
 
   const visibleNames = useMemo(() => {
     if (!filteredNames.length || selectedNameIndex < 0) {
@@ -221,7 +389,7 @@ export default function PetNamesLanding() {
 
       return filteredNames[sourceIndex] ?? null;
     });
-  }, [filteredNames, selectedNameIndex]);
+  }, [filteredNames, middleVisibleIndex, selectedNameIndex, visibleNamesCount]);
 
   const hasPreviousName = selectedNameIndex > 0;
   const hasNextName =
@@ -254,6 +422,18 @@ export default function PetNamesLanding() {
     setIsDefinitionOpen(false);
     setSelectedNameId(nameId);
   };
+
+  const handleFilterClick = (filter: FilterGroup) => {
+    toggleFilterGroup(filter);
+  };
+
+  const handleCategoryToggle = (categoryId: string) => {
+    toggleSelectedCategoryId(categoryId);
+  };
+
+  const visibleCategoryOptions = openFilterGroup
+    ? categoriesByFilter[openFilterGroup]
+    : [];
 
   const handleNamesWheel = (event: WheelEvent<HTMLDivElement>) => {
     if (!filteredNames.length) {
@@ -337,7 +517,7 @@ export default function PetNamesLanding() {
                     <button
                       key={filter}
                       type="button"
-                      onClick={() => setSelectedFilter(filter)}
+                      onClick={() => handleFilterClick(filter)}
                       className={[
                         "flex items-center whitespace-nowrap px-3 py-4 leading-none transition-colors duration-200 sm:px-4 lg:px-5",
                         isActive
@@ -353,6 +533,40 @@ export default function PetNamesLanding() {
               </div>
             </div>
           </div>
+
+          {openFilterGroup ? (
+            <div className="border-t border-[#ece5df]">
+              <div className="container mx-auto flex w-full items-center gap-8 overflow-x-auto px-3 py-4 sm:px-6 lg:px-10">
+                {visibleCategoryOptions.map((categoryId) => {
+                  const isSelected = selectedCategoryIds.includes(categoryId);
+
+                  return (
+                    <button
+                      key={categoryId}
+                      type="button"
+                      onClick={() => handleCategoryToggle(categoryId)}
+                      className="flex items-center gap-2 whitespace-nowrap font-sans text-[11px] text-[#7d746d] transition-opacity duration-200 hover:opacity-80 sm:text-[12px]"
+                    >
+                      <span
+                        className={[
+                          "flex h-3 w-3 items-center justify-center border text-[9px] leading-none",
+                          isSelected
+                            ? "border-[#ee2b2b] text-[#ee2b2b]"
+                            : "border-[#cfc6bf] text-transparent",
+                        ].join(" ")}
+                      >
+                        ✓
+                      </span>
+                      <span>
+                        {categoryLabelMap[categoryId] ??
+                          getCategoryLabel(categoryId)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
         </div>
 
         <div className="container mx-auto flex-1 w-full  px-3 pb-10 pt-8  sm:px-6 sm:pb-14 sm:pt-10 lg:px-10 lg:pb-16 lg:pt-12">
@@ -371,8 +585,8 @@ export default function PetNamesLanding() {
                       key={letter}
                       type="button"
                       onClick={() =>
-                        setSelectedLetter((currentLetter) =>
-                          currentLetter === letter ? null : letter,
+                        setSelectedLetter(
+                          selectedLetter === letter ? null : letter,
                         )
                       }
                       aria-pressed={isActive}
@@ -414,9 +628,7 @@ export default function PetNamesLanding() {
                     <div
                       className={[
                         "flex items-center gap-6 sm:gap-8 lg:gap-10 xl:gap-12",
-                        !isDefinitionOpen
-                          ? "w-full justify-between"
-                          : "",
+                        !isDefinitionOpen ? "w-full justify-between" : "",
                       ].join(" ")}
                     >
                       {!isDefinitionOpen ? (
@@ -429,27 +641,75 @@ export default function PetNamesLanding() {
                         </div>
                       ) : null}
 
+                      {isDefinitionOpen ? (
+                        <div className="flex h-full min-h-[260px] flex-col items-center justify-between py-1 sm:min-h-[320px] lg:min-h-[420px]">
+                          <button
+                            type="button"
+                            onClick={() => selectRelativeName(-1)}
+                            disabled={!hasPreviousName}
+                            aria-label="Show previous name"
+                            className="rounded-full p-2 transition-opacity duration-200 enabled:hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            <NavigationChevron direction="up" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => selectRelativeName(1)}
+                            disabled={!hasNextName}
+                            aria-label="Show next name"
+                            className="rounded-full p-2 transition-opacity duration-200 enabled:hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            <NavigationChevron direction="down" />
+                          </button>
+                        </div>
+                      ) : null}
+
                       <div
                         onWheel={handleNamesWheel}
                         className={[
                           "overflow-hidden text-center select-none",
                           !isDefinitionOpen
                             ? "flex-1 min-w-[220px] sm:min-w-[250px] lg:min-w-[320px]"
-                            : "min-w-[220px] sm:min-w-[250px] lg:min-w-[280px]",
+                            : "min-w-[200px] pr-2 sm:min-w-[230px] lg:min-w-[250px]",
                         ].join(" ")}
                       >
                         <div className="flex flex-col items-center">
                           {visibleNames.map((petName, index) => {
-                            const isActive = index === middleVisibleIndex && !!petName;
+                            const isActive =
+                              index === middleVisibleIndex && !!petName;
+                            const isMiddleSlot = index === middleVisibleIndex;
+                            const slotWrapperClass = isDefinitionOpen
+                              ? isMiddleSlot
+                                ? "flex h-[62px] items-center justify-center"
+                                : "flex h-[48px] items-center justify-center"
+                              : isMiddleSlot
+                                ? "flex min-h-[52px] items-center justify-center sm:min-h-[64px] lg:min-h-[76px] xl:min-h-[80px]"
+                                : "flex min-h-[40px] items-center justify-center sm:min-h-[52px] lg:min-h-[62px] xl:min-h-[66px]";
+                            const slotTextClass = isDefinitionOpen
+                              ? isActive
+                                ? "text-[45px] font-semibold leading-none"
+                                : "text-[35px] font-normal leading-none"
+                              : isActive
+                                ? "text-[38px] font-semibold leading-[1.02] sm:text-[50px] lg:text-[62px] xl:text-[64px]"
+                                : "text-[28px] font-normal leading-[1.04] sm:text-[40px] sm:leading-[1.02] lg:text-[50px] xl:text-[54px]";
 
                             if (!petName) {
                               return (
                                 <div
                                   key={`empty-${index}`}
                                   aria-hidden="true"
-                                  className="w-full px-0 py-0.5 opacity-0"
+                                  className={[
+                                    "w-full px-0",
+                                    slotWrapperClass,
+                                  ].join(" ")}
                                 >
-                                  <span className="block text-[28px] leading-[1.04] sm:text-[40px] sm:leading-[1.02] lg:text-[50px] xl:text-[54px]">
+                                  <span
+                                    className={[
+                                      "block invisible",
+                                      slotTextClass,
+                                    ].join(" ")}
+                                  >
                                     Placeholder
                                   </span>
                                 </div>
@@ -462,19 +722,15 @@ export default function PetNamesLanding() {
                                 type="button"
                                 onClick={() => handleNameClick(petName.id)}
                                 className={[
-                                  "w-full bg-transparent px-0 py-0.5 text-center transition-colors duration-200",
+                                  "w-full bg-transparent px-0 text-center transition-colors duration-200",
+                                  slotWrapperClass,
                                   isActive
                                     ? "text-[#ee2b2b]"
                                     : "text-[#c8c1bb] hover:text-[#9d938a]",
                                 ].join(" ")}
                               >
                                 <span
-                                  className={[
-                                    "block leading-[1.04] sm:leading-[1.02]",
-                                    isActive
-                                      ? "text-[38px] font-semibold sm:text-[50px] lg:text-[62px] xl:text-[64px]"
-                                      : "text-[28px] font-normal sm:text-[40px] lg:text-[50px] xl:text-[54px]",
-                                  ].join(" ")}
+                                  className={["block", slotTextClass].join(" ")}
                                 >
                                   {petName.title}
                                 </span>
@@ -484,33 +740,35 @@ export default function PetNamesLanding() {
                         </div>
                       </div>
 
-                      <div className="flex h-full min-h-[260px] flex-col items-center justify-between py-1 sm:min-h-[320px] lg:min-h-[420px]">
-                        <button
-                          type="button"
-                          onClick={() => selectRelativeName(-1)}
-                          disabled={!hasPreviousName}
-                          aria-label="Show previous name"
-                          className="rounded-full p-2 transition-opacity duration-200 enabled:hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-30"
-                        >
-                          <NavigationChevron direction="up" />
-                        </button>
+                      {!isDefinitionOpen ? (
+                        <div className="flex h-full min-h-[260px] flex-col items-center justify-between py-1 sm:min-h-[320px] lg:min-h-[420px]">
+                          <button
+                            type="button"
+                            onClick={() => selectRelativeName(-1)}
+                            disabled={!hasPreviousName}
+                            aria-label="Show previous name"
+                            className="rounded-full p-2 transition-opacity duration-200 enabled:hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            <NavigationChevron direction="up" />
+                          </button>
 
-                        <button
-                          type="button"
-                          onClick={() => selectRelativeName(1)}
-                          disabled={!hasNextName}
-                          aria-label="Show next name"
-                          className="rounded-full p-2 transition-opacity duration-200 enabled:hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-30"
-                        >
-                          <NavigationChevron direction="down" />
-                        </button>
-                      </div>
+                          <button
+                            type="button"
+                            onClick={() => selectRelativeName(1)}
+                            disabled={!hasNextName}
+                            aria-label="Show next name"
+                            className="rounded-full p-2 transition-opacity duration-200 enabled:hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            <NavigationChevron direction="down" />
+                          </button>
+                        </div>
+                      ) : null}
                     </div>
                   ) : (
                     <div className="w-full max-w-[520px] text-center lg:text-left">
                       <p className="text-[18px] text-[#8e8780] sm:text-[22px]">
-                        No {selectedGender.toLowerCase()} pet names found for the
-                        letter {selectedLetter}.
+                        No {selectedGender.toLowerCase()} pet names found for
+                        the letter {selectedLetter}.
                       </p>
                     </div>
                   )}
@@ -523,12 +781,12 @@ export default function PetNamesLanding() {
                   {isDefinitionOpen && selectedPetName ? (
                     <div className="mx-auto w-full max-w-[520px] text-left">
                       <div className="flex items-center gap-5 border-b border-[#e1d8d1] pb-6">
-                        <span className="text-[34px] leading-none text-[#433d39] sm:text-[40px]">
+                        <span className="text-[43px] leading-none text-[#433d39] sm:text-[49px]">
                           {getGenderSymbol(selectedPetName.gender)}
                         </span>
                         <div>
-                          <p className="text-[24px] font-medium text-[#433d39] sm:text-[28px]">
-                            {selectedFilter}
+                          <p className="font-['Roboto'] text-[30px] font-medium leading-none text-[#433d39]">
+                            {selectedCategoryHeading}
                           </p>
                           <p className="mt-1 text-[14px] text-[#8f8780] sm:text-[15px]">
                             {selectedPetName.title}
@@ -537,8 +795,9 @@ export default function PetNamesLanding() {
                       </div>
 
                       <div className="border-b border-[#e1d8d1] py-6 sm:py-8">
-                        <p className="text-[18px] leading-[1.85] text-[#5a534f] sm:text-[20px]">
-                          {selectedDefinition || "No definition available for this name yet."}
+                        <p className="font-['Roboto'] text-[30px] font-light leading-[55px] text-[#5a534f]">
+                          {selectedDefinition ||
+                            "No definition available for this name yet."}
                         </p>
                       </div>
 
