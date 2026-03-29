@@ -1,4 +1,5 @@
 import type { PetName } from "../../actions/petNames";
+import { motion } from "framer-motion";
 
 type NameScrollerProps = {
   visibleNames: Array<PetName | null>;
@@ -28,7 +29,11 @@ export function NameScroller({
         namesColumnHeightClass,
       ].join(" ")}
     >
-      <div className="flex h-full flex-col items-center justify-center transition-all duration-300 ease-out">
+      <motion.div
+        layout
+        transition={{ duration: 0.22, ease: "easeOut" }}
+        className="flex h-full flex-col items-center justify-center"
+      >
         {visibleNames.map((petName, index) => {
           const isActive = index === middleVisibleIndex && !!petName;
           const isMiddleSlot = index === middleVisibleIndex;
@@ -41,7 +46,8 @@ export function NameScroller({
 
           if (!petName) {
             return (
-              <div
+              <motion.div
+                layout
                 key={`empty-${index}`}
                 aria-hidden="true"
                 className={["w-full px-0", slotWrapperClass].join(" ")}
@@ -49,15 +55,18 @@ export function NameScroller({
                 <span className={["block invisible", slotTextClass].join(" ")}>
                   Placeholder
                 </span>
-              </div>
+              </motion.div>
             );
           }
 
           return (
-            <button
+            <motion.button
+              layout
               key={petName.id}
               type="button"
               onClick={() => onNameClick(petName.id)}
+              animate={{ opacity: isActive ? 1 : 0.72 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
               className={[
                 "w-full bg-transparent px-0 text-center transition-colors duration-200",
                 slotWrapperClass,
@@ -66,13 +75,17 @@ export function NameScroller({
                   : "text-[#c8c1bb] hover:text-[#9d938a]",
               ].join(" ")}
             >
-              <span className={["block", slotTextClass].join(" ")}>
+              <motion.span
+                layout
+                transition={{ duration: 0.2, ease: "easeOut" }}
+                className={["block", slotTextClass].join(" ")}
+              >
                 {petName.title}
-              </span>
-            </button>
+              </motion.span>
+            </motion.button>
           );
         })}
-      </div>
+      </motion.div>
     </div>
   );
 }

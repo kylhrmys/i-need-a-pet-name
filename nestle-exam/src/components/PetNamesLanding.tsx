@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type WheelEvent } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { getPetNames, type PetName } from "../actions/petNames";
 import {
   getCategories,
@@ -346,97 +347,108 @@ export default function PetNamesLanding() {
               onSelectLetter={handleLetterSelection}
             />
 
-            {selectedLetter ? (
-              <div className="mt-10 grid items-start gap-8 lg:mt-14 lg:grid-cols-[minmax(220px,320px)_1fr] lg:gap-12 xl:grid-cols-[minmax(240px,360px)_1fr] xl:gap-16">
-                <div
-                  className={[
-                    "order-2 flex items-start justify-center lg:order-1 lg:justify-start",
-                    !isDefinitionOpen ? "lg:col-span-2" : "",
-                  ].join(" ")}
+            <AnimatePresence mode="wait" initial={false}>
+              {selectedLetter ? (
+                <motion.div
+                  key={`results-${selectedLetter}`}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.24, ease: "easeOut" }}
+                  className="mt-10 grid items-start gap-8 lg:mt-14 lg:grid-cols-[minmax(220px,320px)_1fr] lg:gap-12 xl:grid-cols-[minmax(240px,360px)_1fr] xl:gap-16"
                 >
-                  {isLoadingNames ? (
-                    <div className="w-full max-w-[420px] text-center lg:text-left">
-                      <p className="text-[22px] text-[#8e8780] sm:text-[28px]">
-                        Loading {selectedLetter} names...
-                      </p>
-                    </div>
-                  ) : namesError ? (
-                    <div className="w-full max-w-[520px] text-center lg:text-left">
-                      <p className="text-[18px] text-[#b54b4b] sm:text-[22px]">
-                        {namesError}
-                      </p>
-                    </div>
-                  ) : filteredNames.length ? (
-                    <div
-                      className={[
-                        "flex items-center gap-6 sm:gap-8 lg:gap-10 xl:gap-12",
-                        !isDefinitionOpen ? "w-full justify-between" : "",
-                      ].join(" ")}
-                    >
-                      {!isDefinitionOpen ? (
-                        <div className="flex flex-1 justify-center pr-1 sm:pr-2 lg:justify-start lg:pl-2 lg:pr-6">
-                          <img
-                            src="/Andromeda-dog.png"
-                            alt="Dog preview for the selected pet names"
-                            className="h-auto w-[270px] max-w-[74vw] min-w-0 sm:w-[340px] lg:w-[385px] xl:w-[415px]"
+                  <div
+                    className={[
+                      "order-2 flex items-start justify-center lg:order-1 lg:justify-start",
+                      !isDefinitionOpen ? "lg:col-span-2" : "",
+                    ].join(" ")}
+                  >
+                    {isLoadingNames ? (
+                      <div className="w-full max-w-[420px] text-center lg:text-left">
+                        <p className="text-[22px] text-[#8e8780] sm:text-[28px]">
+                          Loading {selectedLetter} names...
+                        </p>
+                      </div>
+                    ) : namesError ? (
+                      <div className="w-full max-w-[520px] text-center lg:text-left">
+                        <p className="text-[18px] text-[#b54b4b] sm:text-[22px]">
+                          {namesError}
+                        </p>
+                      </div>
+                    ) : filteredNames.length ? (
+                      <div
+                        className={[
+                          "flex items-center gap-6 sm:gap-8 lg:gap-10 xl:gap-12",
+                          !isDefinitionOpen ? "w-full justify-between" : "",
+                        ].join(" ")}
+                      >
+                        {!isDefinitionOpen ? (
+                          <div className="flex flex-1 justify-center pr-1 sm:pr-2 lg:justify-start lg:pl-2 lg:pr-6">
+                            <img
+                              src="/Andromeda-dog.png"
+                              alt="Dog preview for the selected pet names"
+                              className="h-auto w-[270px] max-w-[74vw] min-w-0 sm:w-[340px] lg:w-[385px] xl:w-[415px]"
+                            />
+                          </div>
+                        ) : null}
+
+                        {isDefinitionOpen ? (
+                          <NameNavigation
+                            onPrevious={() => selectRelativeName(-1)}
+                            onNext={() => selectRelativeName(1)}
+                            hasPrevious={hasPreviousName}
+                            hasNext={hasNextName}
                           />
-                        </div>
-                      ) : null}
+                        ) : null}
 
-                      {isDefinitionOpen ? (
-                        <NameNavigation
-                          onPrevious={() => selectRelativeName(-1)}
-                          onNext={() => selectRelativeName(1)}
-                          hasPrevious={hasPreviousName}
-                          hasNext={hasNextName}
+                        <NameScroller
+                          visibleNames={visibleNames}
+                          middleVisibleIndex={middleVisibleIndex}
+                          namesColumnHeightClass={namesColumnHeightClass}
+                          isDefinitionOpen={isDefinitionOpen}
+                          onWheel={handleNamesWheel}
+                          onNameClick={handleNameClick}
+                        />
+
+                        {!isDefinitionOpen ? (
+                          <NameNavigation
+                            onPrevious={() => selectRelativeName(-1)}
+                            onNext={() => selectRelativeName(1)}
+                            hasPrevious={hasPreviousName}
+                            hasNext={hasNextName}
+                          />
+                        ) : null}
+                      </div>
+                    ) : (
+                      <div className="w-full max-w-[520px] text-center lg:text-left">
+                        <p className="text-[18px] text-[#8e8780] sm:text-[22px]">
+                          No {selectedGender.toLowerCase()} pet names found for
+                          the letter {selectedLetter}.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div
+                    className="order-1 overscroll-contain lg:order-2"
+                    onWheel={isDefinitionOpen ? handleNamesWheel : undefined}
+                  >
+                    <AnimatePresence mode="wait" initial={false}>
+                      {isDefinitionOpen && selectedPetName ? (
+                        <NameDetailsPanel
+                          selectedPetName={selectedPetName}
+                          selectedCategoryHeading={selectedCategoryHeading}
+                          selectedDefinition={selectedDefinition}
+                          relatedNames={relatedNames}
                         />
                       ) : null}
-
-                      <NameScroller
-                        visibleNames={visibleNames}
-                        middleVisibleIndex={middleVisibleIndex}
-                        namesColumnHeightClass={namesColumnHeightClass}
-                        isDefinitionOpen={isDefinitionOpen}
-                        onWheel={handleNamesWheel}
-                        onNameClick={handleNameClick}
-                      />
-
-                      {!isDefinitionOpen ? (
-                        <NameNavigation
-                          onPrevious={() => selectRelativeName(-1)}
-                          onNext={() => selectRelativeName(1)}
-                          hasPrevious={hasPreviousName}
-                          hasNext={hasNextName}
-                        />
-                      ) : null}
-                    </div>
-                  ) : (
-                    <div className="w-full max-w-[520px] text-center lg:text-left">
-                      <p className="text-[18px] text-[#8e8780] sm:text-[22px]">
-                        No {selectedGender.toLowerCase()} pet names found for
-                        the letter {selectedLetter}.
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                <div
-                  className="order-1 overscroll-contain lg:order-2"
-                  onWheel={isDefinitionOpen ? handleNamesWheel : undefined}
-                >
-                  {isDefinitionOpen && selectedPetName ? (
-                    <NameDetailsPanel
-                      selectedPetName={selectedPetName}
-                      selectedCategoryHeading={selectedCategoryHeading}
-                      selectedDefinition={selectedDefinition}
-                      relatedNames={relatedNames}
-                    />
-                  ) : null}
-                </div>
-              </div>
-            ) : (
-              <HeroState />
-            )}
+                    </AnimatePresence>
+                  </div>
+                </motion.div>
+              ) : (
+                <HeroState key="hero-state" />
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </div>

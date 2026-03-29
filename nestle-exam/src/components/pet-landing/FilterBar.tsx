@@ -1,4 +1,5 @@
 import type { FilterGroup } from "../../stores/usePetLandingStore";
+import { AnimatePresence, motion } from "framer-motion";
 import { Chevron } from "./icons";
 
 type FilterBarProps = {
@@ -37,10 +38,11 @@ export function FilterBar({
               const isExpanded = openFilterGroup === filter;
 
               return (
-                <button
+                <motion.button
                   key={filter}
                   type="button"
                   onClick={() => onFilterClick(filter)}
+                  whileTap={{ scale: 0.98 }}
                   className={[
                     "relative -mb-px flex items-center whitespace-nowrap border-x border-t border-transparent px-3 py-4 leading-none transition-colors duration-200 sm:px-4 lg:px-5",
                     isExpanded
@@ -53,54 +55,64 @@ export function FilterBar({
                 >
                   <span>{filter}</span>
                   <Chevron expanded={isExpanded} />
-                </button>
+                </motion.button>
               );
             })}
           </div>
         </div>
       </div>
 
-      {openFilterGroup ? (
-        <div className="border-t border-[#ece5df]">
-          <div className="container mx-auto flex w-full justify-center overflow-x-auto px-3 sm:px-6 lg:px-10">
-            <div className="flex min-w-max items-center font-['Roboto'] text-[11px] text-[#7d746d] sm:text-[12px]">
-              <span className="invisible flex h-full items-center justify-center border-r border-transparent pr-4 font-semibold sm:pr-6">
-                Filters:
-              </span>
+      <AnimatePresence initial={false}>
+        {openFilterGroup ? (
+          <motion.div
+            key={openFilterGroup}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="overflow-hidden border-t border-[#ece5df]"
+          >
+            <div className="container mx-auto flex w-full justify-center overflow-x-auto px-3 sm:px-6 lg:px-10">
+              <div className="flex min-w-max items-center font-['Roboto'] text-[11px] text-[#7d746d] sm:text-[12px]">
+                <span className="invisible flex h-full items-center justify-center border-r border-transparent pr-4 font-semibold sm:pr-6">
+                  Filters:
+                </span>
 
-              <div className="flex items-center gap-8 py-4 pl-4 sm:pl-5 lg:pl-6">
-                {visibleCategoryOptions.map((categoryId) => {
-                  const isSelected = selectedCategoryIds.includes(categoryId);
+                <div className="flex items-center gap-8 py-4 pl-4 sm:pl-5 lg:pl-6">
+                  {visibleCategoryOptions.map((categoryId) => {
+                    const isSelected = selectedCategoryIds.includes(categoryId);
 
-                  return (
-                    <button
-                      key={categoryId}
-                      type="button"
-                      onClick={() => onCategoryToggle(categoryId)}
-                      className="flex items-center gap-2 whitespace-nowrap transition-opacity duration-200 hover:opacity-80"
-                    >
-                      <span
-                        className={[
-                          "flex h-3.5 w-3.5 items-center justify-center rounded-[1px] border text-[9px] font-semibold leading-none",
-                          isSelected
-                            ? "border-[#ee2b2b] bg-[#ee2b2b] text-white"
-                            : "border-[#ee2b2b] bg-transparent text-transparent",
-                        ].join(" ")}
+                    return (
+                      <motion.button
+                        key={categoryId}
+                        type="button"
+                        onClick={() => onCategoryToggle(categoryId)}
+                        whileTap={{ scale: 0.98 }}
+                        className="flex items-center gap-2 whitespace-nowrap transition-opacity duration-200 hover:opacity-80"
                       >
-                        ✓
-                      </span>
-                      <span>
-                        {categoryLabelMap[categoryId] ??
-                          getCategoryLabel(categoryId)}
-                      </span>
-                    </button>
-                  );
-                })}
+                        <span
+                          className={[
+                            "flex h-3.5 w-3.5 items-center justify-center rounded-[1px] border text-[9px] font-semibold leading-none",
+                            isSelected
+                              ? "border-[#ee2b2b] bg-[#ee2b2b] text-white"
+                              : "border-[#ee2b2b] bg-transparent text-transparent",
+                          ].join(" ")}
+                        >
+                          ✓
+                        </span>
+                        <span>
+                          {categoryLabelMap[categoryId] ??
+                            getCategoryLabel(categoryId)}
+                        </span>
+                      </motion.button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      ) : null}
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

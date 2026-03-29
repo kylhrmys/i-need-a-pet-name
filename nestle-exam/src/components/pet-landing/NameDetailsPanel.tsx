@@ -1,4 +1,5 @@
 import type { PetName } from "../../actions/petNames";
+import { motion } from "framer-motion";
 import { getGenderSymbol } from "./helpers";
 import { LinkIcon, MessengerIcon, TwitterIcon } from "./icons";
 
@@ -16,7 +17,14 @@ export function NameDetailsPanel({
   relatedNames,
 }: NameDetailsPanelProps) {
   return (
-    <div className="mx-auto w-full max-w-[520px] text-left transition-all duration-300 ease-out motion-reduce:transition-none">
+    <motion.div
+      key={selectedPetName.id}
+      initial={{ opacity: 0, x: 14 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -14 }}
+      transition={{ duration: 0.24, ease: "easeOut" }}
+      className="mx-auto w-full max-w-[520px] text-left"
+    >
       <div className="flex items-center gap-5 border-b border-[#e1d8d1] pb-6">
         <span className="text-[43px] leading-none text-[#433d39] sm:text-[49px]">
           {getGenderSymbol(selectedPetName.gender)}
@@ -55,17 +63,19 @@ export function NameDetailsPanel({
             { label: "Twitter", icon: <TwitterIcon /> },
             { label: "Messenger", icon: <MessengerIcon /> },
           ].map((item) => (
-            <button
+            <motion.button
               key={item.label}
               type="button"
               aria-label={item.label}
+              whileTap={{ scale: 0.96 }}
+              whileHover={{ scale: 1.04 }}
               className="flex h-9 w-9 items-center justify-center rounded-full bg-[#433d39] transition-opacity duration-200 hover:opacity-85"
             >
               {item.icon}
-            </button>
+            </motion.button>
           ))}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
