@@ -24,8 +24,10 @@ const filters = [
 const fallbackAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const defaultVisibleNamesCount = 7;
 const descriptionVisibleNamesCount = 9;
-const wheelDeltaThreshold = 70;
-const wheelCooldownMs = 140;
+const wheelDeltaThreshold = 120;
+const wheelCooldownMs = 220;
+const wheelIdleResetMs = 180;
+const maxWheelContribution = 42;
 
 const fallbackCategoryLabels: Record<string, string> = {
   "019c8a34-35f2-70b1-b866-69a4921d15a8": "Cartoon",
@@ -142,6 +144,54 @@ function NavigationChevron({ direction }: { direction: "up" | "down" }) {
   );
 }
 
+function LinkIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="h-4 w-4"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M10.1 13.9L13.9 10.1M8.35 15.65L6.4 17.6C4.86 19.14 2.36 19.14 0.82 17.6C-0.72 16.06 -0.72 13.56 0.82 12.02L4.77 8.07C6.31 6.53 8.81 6.53 10.35 8.07M15.65 8.35L17.6 6.4C19.14 4.86 19.14 2.36 17.6 0.82C16.06 -0.72 13.56 -0.72 12.02 0.82L8.07 4.77C6.53 6.31 6.53 8.81 8.07 10.35"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function TwitterIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="h-4 w-4"
+      fill="currentColor"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path d="M19.23 7.31C19.24 7.48 19.24 7.65 19.24 7.82C19.24 12.98 15.31 18.94 8.13 18.94C5.9 18.94 3.82 18.29 2.07 17.17C2.39 17.21 2.69 17.22 3.02 17.22C4.86 17.22 6.55 16.6 7.9 15.54C6.18 15.51 4.73 14.38 4.23 12.82C4.48 12.86 4.73 12.89 4.99 12.89C5.35 12.89 5.7 12.84 6.03 12.75C4.23 12.39 2.88 10.8 2.88 8.89V8.84C3.4 9.13 3.99 9.31 4.62 9.33C3.56 8.62 2.86 7.41 2.86 6.04C2.86 5.31 3.06 4.64 3.4 4.05C5.34 6.43 8.23 7.98 11.48 8.15C11.41 7.86 11.37 7.56 11.37 7.25C11.37 5.05 13.15 3.27 15.35 3.27C16.5 3.27 17.54 3.76 18.27 4.54C19.17 4.37 20.02 4.03 20.78 3.58C20.48 4.51 19.84 5.28 19.02 5.77C19.82 5.68 20.59 5.46 21.31 5.15C20.77 5.95 20.06 6.66 19.23 7.31Z" />
+    </svg>
+  );
+}
+
+function MessengerIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="h-4 w-4"
+      fill="currentColor"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path d="M12 2C6.48 2 2 6.15 2 11.28C2 14.21 3.46 16.82 5.75 18.52V22L9.1 20.16C10.02 20.42 10.99 20.56 12 20.56C17.52 20.56 22 16.41 22 11.28C22 6.15 17.52 2 12 2ZM13 13.82L10.45 11.1L5.48 13.82L10.95 8.02L13.55 10.74L18.46 8.02L13 13.82Z" />
+    </svg>
+  );
+}
+
 function getDefinitionText(definition: string) {
   if (!definition) {
     return "";
@@ -182,12 +232,21 @@ function getCategoryLabel(categoryId: string) {
   return fallbackCategoryLabels[categoryId] ?? "Special";
 }
 
-function getWrappedIndex(index: number, total: number) {
-  if (total <= 0) {
+function getNormalizedWheelDelta(event: WheelEvent<HTMLDivElement>) {
+  const baseDelta =
+    event.deltaMode === 1
+      ? event.deltaY * 16
+      : event.deltaMode === 2
+        ? event.deltaY * 48
+        : event.deltaY;
+
+  if (baseDelta === 0) {
     return 0;
   }
 
-  return ((index % total) + total) % total;
+  return (
+    Math.sign(baseDelta) * Math.min(Math.abs(baseDelta), maxWheelContribution)
+  );
 }
 
 export default function PetNamesLanding() {
@@ -211,6 +270,7 @@ export default function PetNamesLanding() {
   const [isDefinitionOpen, setIsDefinitionOpen] = useState(false);
   const wheelDeltaRef = useRef(0);
   const lastWheelTimeRef = useRef(0);
+  const lastWheelInputTimeRef = useRef(0);
 
   useEffect(() => {
     let isMounted = true;
@@ -393,25 +453,24 @@ export default function PetNamesLanding() {
     }
 
     return Array.from({ length: visibleNamesCount }, (_, index) => {
-      const sourceIndex = getWrappedIndex(
-        selectedNameIndex + index - middleVisibleIndex,
-        filteredNames.length,
-      );
+      const sourceIndex = selectedNameIndex + index - middleVisibleIndex;
 
       return filteredNames[sourceIndex] ?? null;
     });
   }, [filteredNames, middleVisibleIndex, selectedNameIndex, visibleNamesCount]);
 
-  const canCycleNames = filteredNames.length > 1;
+  const hasPreviousName = selectedNameIndex > 0;
+  const hasNextName =
+    selectedNameIndex >= 0 && selectedNameIndex < filteredNames.length - 1;
 
   const selectRelativeName = (offset: number) => {
     if (selectedNameIndex < 0) {
       return;
     }
 
-    const nextIndex = getWrappedIndex(
-      selectedNameIndex + offset,
-      filteredNames.length,
+    const nextIndex = Math.max(
+      0,
+      Math.min(filteredNames.length - 1, selectedNameIndex + offset),
     );
 
     setSelectedNameId(filteredNames[nextIndex].id);
@@ -443,6 +502,9 @@ export default function PetNamesLanding() {
   const visibleCategoryOptions = openFilterGroup
     ? categoriesByFilter[openFilterGroup]
     : [];
+  const namesColumnHeightClass = isDefinitionOpen
+    ? "h-[446px]"
+    : "h-[292px] sm:h-[376px] lg:h-[448px] xl:h-[476px]";
 
   const handleNamesWheel = (event: WheelEvent<HTMLDivElement>) => {
     if (!filteredNames.length) {
@@ -450,9 +512,21 @@ export default function PetNamesLanding() {
     }
 
     event.preventDefault();
+    event.stopPropagation();
 
     const now = Date.now();
-    wheelDeltaRef.current += event.deltaY;
+    const normalizedDelta = getNormalizedWheelDelta(event);
+
+    if (!normalizedDelta) {
+      return;
+    }
+
+    if (now - lastWheelInputTimeRef.current > wheelIdleResetMs) {
+      wheelDeltaRef.current = 0;
+    }
+
+    lastWheelInputTimeRef.current = now;
+    wheelDeltaRef.current += normalizedDelta;
 
     if (Math.abs(wheelDeltaRef.current) < wheelDeltaThreshold) {
       return;
@@ -466,9 +540,9 @@ export default function PetNamesLanding() {
     wheelDeltaRef.current = 0;
     lastWheelTimeRef.current = now;
 
-    if (direction > 0) {
+    if (direction > 0 && hasNextName) {
       selectRelativeName(1);
-    } else if (direction < 0) {
+    } else if (direction < 0 && hasPreviousName) {
       selectRelativeName(-1);
     }
   };
@@ -476,6 +550,7 @@ export default function PetNamesLanding() {
   useEffect(() => {
     wheelDeltaRef.current = 0;
     lastWheelTimeRef.current = 0;
+    lastWheelInputTimeRef.current = 0;
   }, [selectedLetter, selectedGender]);
 
   return (
@@ -548,34 +623,43 @@ export default function PetNamesLanding() {
 
           {openFilterGroup ? (
             <div className="border-t border-[#ece5df]">
-              <div className="container mx-auto flex w-full items-center gap-8 overflow-x-auto px-3 py-4 sm:px-6 lg:px-10">
-                {visibleCategoryOptions.map((categoryId) => {
-                  const isSelected = selectedCategoryIds.includes(categoryId);
+              <div className="container mx-auto flex w-full justify-center overflow-x-auto px-3 sm:px-6 lg:px-10">
+                <div className="flex min-w-max items-center font-sans text-[11px] text-[#7d746d] sm:text-[12px]">
+                  <span className="invisible flex h-full items-center justify-center border-r border-transparent pr-4 font-semibold sm:pr-6">
+                    Filters:
+                  </span>
 
-                  return (
-                    <button
-                      key={categoryId}
-                      type="button"
-                      onClick={() => handleCategoryToggle(categoryId)}
-                      className="flex items-center gap-2 whitespace-nowrap font-sans text-[11px] text-[#7d746d] transition-opacity duration-200 hover:opacity-80 sm:text-[12px]"
-                    >
-                      <span
-                        className={[
-                          "flex h-3.5 w-3.5 items-center justify-center rounded-[1px] border text-[9px] font-semibold leading-none",
-                          isSelected
-                            ? "border-[#ee2b2b] bg-[#ee2b2b] text-white"
-                            : "border-[#ee2b2b] bg-transparent text-transparent",
-                        ].join(" ")}
-                      >
-                        ✓
-                      </span>
-                      <span>
-                        {categoryLabelMap[categoryId] ??
-                          getCategoryLabel(categoryId)}
-                      </span>
-                    </button>
-                  );
-                })}
+                  <div className="flex items-center gap-8 pl-4 py-4 sm:pl-5 lg:pl-6">
+                    {visibleCategoryOptions.map((categoryId) => {
+                      const isSelected =
+                        selectedCategoryIds.includes(categoryId);
+
+                      return (
+                        <button
+                          key={categoryId}
+                          type="button"
+                          onClick={() => handleCategoryToggle(categoryId)}
+                          className="flex items-center gap-2 whitespace-nowrap transition-opacity duration-200 hover:opacity-80"
+                        >
+                          <span
+                            className={[
+                              "flex h-3.5 w-3.5 items-center justify-center rounded-[1px] border text-[9px] font-semibold leading-none",
+                              isSelected
+                                ? "border-[#ee2b2b] bg-[#ee2b2b] text-white"
+                                : "border-[#ee2b2b] bg-transparent text-transparent",
+                            ].join(" ")}
+                          >
+                            ✓
+                          </span>
+                          <span>
+                            {categoryLabelMap[categoryId] ??
+                              getCategoryLabel(categoryId)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
             </div>
           ) : null}
@@ -658,7 +742,7 @@ export default function PetNamesLanding() {
                           <button
                             type="button"
                             onClick={() => selectRelativeName(-1)}
-                            disabled={!canCycleNames}
+                            disabled={!hasPreviousName}
                             aria-label="Show previous name"
                             className="rounded-full p-2 transition-opacity duration-200 enabled:hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-30"
                           >
@@ -668,7 +752,7 @@ export default function PetNamesLanding() {
                           <button
                             type="button"
                             onClick={() => selectRelativeName(1)}
-                            disabled={!canCycleNames}
+                            disabled={!hasNextName}
                             aria-label="Show next name"
                             className="rounded-full p-2 transition-opacity duration-200 enabled:hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-30"
                           >
@@ -680,13 +764,14 @@ export default function PetNamesLanding() {
                       <div
                         onWheel={handleNamesWheel}
                         className={[
-                          "overflow-hidden text-center select-none",
+                          "overflow-hidden overscroll-contain text-center select-none",
                           !isDefinitionOpen
                             ? "flex-1 min-w-[220px] sm:min-w-[250px] lg:min-w-[320px]"
                             : "min-w-[200px] pr-2 sm:min-w-[230px] lg:min-w-[250px]",
+                          namesColumnHeightClass,
                         ].join(" ")}
                       >
-                        <div className="flex flex-col items-center">
+                        <div className="flex h-full flex-col items-center justify-center">
                           {visibleNames.map((petName, index) => {
                             const isActive =
                               index === middleVisibleIndex && !!petName;
@@ -696,8 +781,8 @@ export default function PetNamesLanding() {
                                 ? "flex h-[62px] items-center justify-center"
                                 : "flex h-[48px] items-center justify-center"
                               : isMiddleSlot
-                                ? "flex min-h-[52px] items-center justify-center sm:min-h-[64px] lg:min-h-[76px] xl:min-h-[80px]"
-                                : "flex min-h-[40px] items-center justify-center sm:min-h-[52px] lg:min-h-[62px] xl:min-h-[66px]";
+                                ? "flex h-[52px] items-center justify-center sm:h-[64px] lg:h-[76px] xl:h-[80px]"
+                                : "flex h-[40px] items-center justify-center sm:h-[52px] lg:h-[62px] xl:h-[66px]";
                             const slotTextClass = isDefinitionOpen
                               ? isActive
                                 ? "text-[45px] font-semibold leading-none"
@@ -757,7 +842,7 @@ export default function PetNamesLanding() {
                           <button
                             type="button"
                             onClick={() => selectRelativeName(-1)}
-                            disabled={!canCycleNames}
+                            disabled={!hasPreviousName}
                             aria-label="Show previous name"
                             className="rounded-full p-2 transition-opacity duration-200 enabled:hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-30"
                           >
@@ -767,7 +852,7 @@ export default function PetNamesLanding() {
                           <button
                             type="button"
                             onClick={() => selectRelativeName(1)}
-                            disabled={!canCycleNames}
+                            disabled={!hasNextName}
                             aria-label="Show next name"
                             className="rounded-full p-2 transition-opacity duration-200 enabled:hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-30"
                           >
@@ -787,7 +872,7 @@ export default function PetNamesLanding() {
                 </div>
 
                 <div
-                  className="order-1 lg:order-2"
+                  className="order-1 overscroll-contain lg:order-2"
                   onWheel={isDefinitionOpen ? handleNamesWheel : undefined}
                 >
                   {isDefinitionOpen && selectedPetName ? (
@@ -825,14 +910,20 @@ export default function PetNamesLanding() {
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-2 text-[#433d39]">
-                          {[0, 1, 2].map((item) => (
-                            <span
-                              key={item}
-                              className="flex h-5 w-5 items-center justify-center rounded-full border border-[#433d39] text-[10px]"
+                        <div className="flex items-center gap-3 text-white">
+                          {[
+                            { label: "Copy link", icon: <LinkIcon /> },
+                            { label: "Twitter", icon: <TwitterIcon /> },
+                            { label: "Messenger", icon: <MessengerIcon /> },
+                          ].map((item) => (
+                            <button
+                              key={item.label}
+                              type="button"
+                              aria-label={item.label}
+                              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#433d39] transition-opacity duration-200 hover:opacity-85"
                             >
-                              •
-                            </span>
+                              {item.icon}
+                            </button>
                           ))}
                         </div>
                       </div>
