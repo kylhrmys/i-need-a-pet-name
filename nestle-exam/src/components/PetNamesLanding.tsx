@@ -102,7 +102,7 @@ const genderMap: Record<Exclude<PetGender, "Both">, "M" | "F"> = {
   Female: "F",
 };
 
-function Chevron() {
+function Chevron({ expanded }: { expanded: boolean }) {
   return (
     <svg
       aria-hidden="true"
@@ -112,7 +112,7 @@ function Chevron() {
       xmlns="http://www.w3.org/2000/svg"
     >
       <path
-        d="M1 1.25L6 6.25L11 1.25"
+        d={expanded ? "M1 6.75L6 1.75L11 6.75" : "M1 1.25L6 6.25L11 1.25"}
         stroke="currentColor"
         strokeWidth="1.6"
         strokeLinecap="round"
@@ -180,6 +180,14 @@ function getGenderSymbol(genders: string[]) {
 
 function getCategoryLabel(categoryId: string) {
   return fallbackCategoryLabels[categoryId] ?? "Special";
+}
+
+function getWrappedIndex(index: number, total: number) {
+  if (total <= 0) {
+    return 0;
+  }
+
+  return ((index % total) + total) % total;
 }
 
 export default function PetNamesLanding() {
@@ -385,24 +393,25 @@ export default function PetNamesLanding() {
     }
 
     return Array.from({ length: visibleNamesCount }, (_, index) => {
-      const sourceIndex = selectedNameIndex + index - middleVisibleIndex;
+      const sourceIndex = getWrappedIndex(
+        selectedNameIndex + index - middleVisibleIndex,
+        filteredNames.length,
+      );
 
       return filteredNames[sourceIndex] ?? null;
     });
   }, [filteredNames, middleVisibleIndex, selectedNameIndex, visibleNamesCount]);
 
-  const hasPreviousName = selectedNameIndex > 0;
-  const hasNextName =
-    selectedNameIndex >= 0 && selectedNameIndex < filteredNames.length - 1;
+  const canCycleNames = filteredNames.length > 1;
 
   const selectRelativeName = (offset: number) => {
     if (selectedNameIndex < 0) {
       return;
     }
 
-    const nextIndex = Math.max(
-      0,
-      Math.min(filteredNames.length - 1, selectedNameIndex + offset),
+    const nextIndex = getWrappedIndex(
+      selectedNameIndex + offset,
+      filteredNames.length,
     );
 
     setSelectedNameId(filteredNames[nextIndex].id);
@@ -457,9 +466,9 @@ export default function PetNamesLanding() {
     wheelDeltaRef.current = 0;
     lastWheelTimeRef.current = now;
 
-    if (direction > 0 && hasNextName) {
+    if (direction > 0) {
       selectRelativeName(1);
-    } else if (direction < 0 && hasPreviousName) {
+    } else if (direction < 0) {
       selectRelativeName(-1);
     }
   };
@@ -505,13 +514,13 @@ export default function PetNamesLanding() {
         <div className=" border-y border-[#d9d2cc] bg-[#fbfaf8]">
           <div className="container mx-auto flex w-full justify-center overflow-x-auto px-3 sm:px-6 lg:px-10">
             <div className="flex min-w-max items-center font-sans text-[11px] text-[#6a615b] sm:text-[12px]">
-              <span className="border-r border-[#d9d2cc] py-4 pr-4 font-semibold text-[#5b534d] sm:pr-6">
+              <span className="border-r border-[#d9d2cc] items-center justify-center flex pr-4 h-full font-semibold text-[#5b534d] sm:pr-6">
                 Filters:
               </span>
 
               <div className="flex items-center gap-1 border-r border-[#d9d2cc] pl-4 sm:gap-2 sm:pl-5 lg:gap-3 lg:pl-6">
                 {filters.map((filter) => {
-                  const isActive = selectedFilter === filter;
+                  const isExpanded = openFilterGroup === filter;
 
                   return (
                     <button
@@ -519,14 +528,17 @@ export default function PetNamesLanding() {
                       type="button"
                       onClick={() => handleFilterClick(filter)}
                       className={[
-                        "flex items-center whitespace-nowrap px-3 py-4 leading-none transition-colors duration-200 sm:px-4 lg:px-5",
-                        isActive
-                          ? "text-[#3d3733]"
-                          : "text-[#6a615b] hover:text-[#3d3733]",
+                        "relative -mb-px flex items-center whitespace-nowrap border-x border-t border-transparent px-3 py-4 leading-none transition-colors duration-200 sm:px-4 lg:px-5",
+                        isExpanded
+                          ? "z-999  rounded-t-[3px] border-x-[#ee2b2b] border-t-[#ee2b2b] bg-[#fbfaf8] text-[#3d3733]"
+                          : selectedFilter === filter
+                            ? "text-[#3d3733] hover:text-[#3d3733]"
+                            : "text-[#6a615b] hover:text-[#3d3733]",
                       ].join(" ")}
+                      aria-expanded={isExpanded}
                     >
                       <span>{filter}</span>
-                      <Chevron />
+                      <Chevron expanded={isExpanded} />
                     </button>
                   );
                 })}
@@ -549,10 +561,10 @@ export default function PetNamesLanding() {
                     >
                       <span
                         className={[
-                          "flex h-3 w-3 items-center justify-center border text-[9px] leading-none",
+                          "flex h-3.5 w-3.5 items-center justify-center rounded-[1px] border text-[9px] font-semibold leading-none",
                           isSelected
-                            ? "border-[#ee2b2b] text-[#ee2b2b]"
-                            : "border-[#cfc6bf] text-transparent",
+                            ? "border-[#ee2b2b] bg-[#ee2b2b] text-white"
+                            : "border-[#ee2b2b] bg-transparent text-transparent",
                         ].join(" ")}
                       >
                         ✓
@@ -646,7 +658,7 @@ export default function PetNamesLanding() {
                           <button
                             type="button"
                             onClick={() => selectRelativeName(-1)}
-                            disabled={!hasPreviousName}
+                            disabled={!canCycleNames}
                             aria-label="Show previous name"
                             className="rounded-full p-2 transition-opacity duration-200 enabled:hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-30"
                           >
@@ -656,7 +668,7 @@ export default function PetNamesLanding() {
                           <button
                             type="button"
                             onClick={() => selectRelativeName(1)}
-                            disabled={!hasNextName}
+                            disabled={!canCycleNames}
                             aria-label="Show next name"
                             className="rounded-full p-2 transition-opacity duration-200 enabled:hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-30"
                           >
@@ -745,7 +757,7 @@ export default function PetNamesLanding() {
                           <button
                             type="button"
                             onClick={() => selectRelativeName(-1)}
-                            disabled={!hasPreviousName}
+                            disabled={!canCycleNames}
                             aria-label="Show previous name"
                             className="rounded-full p-2 transition-opacity duration-200 enabled:hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-30"
                           >
@@ -755,7 +767,7 @@ export default function PetNamesLanding() {
                           <button
                             type="button"
                             onClick={() => selectRelativeName(1)}
-                            disabled={!hasNextName}
+                            disabled={!canCycleNames}
                             aria-label="Show next name"
                             className="rounded-full p-2 transition-opacity duration-200 enabled:hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-30"
                           >
@@ -795,7 +807,7 @@ export default function PetNamesLanding() {
                       </div>
 
                       <div className="border-b border-[#e1d8d1] py-6 sm:py-8">
-                        <p className="font-['Roboto'] text-[30px] font-light leading-[55px] text-[#5a534f]">
+                        <p className="font-roboto-light text-[30px] leading-[55px] text-[#5a534f]">
                           {selectedDefinition ||
                             "No definition available for this name yet."}
                         </p>
