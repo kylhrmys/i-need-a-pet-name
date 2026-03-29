@@ -502,9 +502,7 @@ export default function PetNamesLanding() {
   const visibleCategoryOptions = openFilterGroup
     ? categoriesByFilter[openFilterGroup]
     : [];
-  const namesColumnHeightClass = isDefinitionOpen
-    ? "h-[446px]"
-    : "h-[292px] sm:h-[376px] lg:h-[448px] xl:h-[476px]";
+  const namesColumnHeightClass = isDefinitionOpen ? "h-[560px]" : "h-[440px]";
 
   const handleNamesWheel = (event: WheelEvent<HTMLDivElement>) => {
     if (!filteredNames.length) {
@@ -588,7 +586,7 @@ export default function PetNamesLanding() {
 
         <div className=" border-y border-[#d9d2cc] bg-[#fbfaf8]">
           <div className="container mx-auto flex w-full justify-center overflow-x-auto px-3 sm:px-6 lg:px-10">
-            <div className="flex min-w-max items-center font-sans text-[11px] text-[#6a615b] sm:text-[12px]">
+            <div className="flex min-w-max items-center font-['Roboto'] text-[11px] text-[#6a615b] sm:text-[12px]">
               <span className="border-r border-[#d9d2cc] items-center justify-center flex pr-4 h-full font-semibold text-[#5b534d] sm:pr-6">
                 Filters:
               </span>
@@ -624,7 +622,7 @@ export default function PetNamesLanding() {
           {openFilterGroup ? (
             <div className="border-t border-[#ece5df]">
               <div className="container mx-auto flex w-full justify-center overflow-x-auto px-3 sm:px-6 lg:px-10">
-                <div className="flex min-w-max items-center font-sans text-[11px] text-[#7d746d] sm:text-[12px]">
+                <div className="flex min-w-max items-center font-['Roboto'] text-[11px] text-[#7d746d] sm:text-[12px]">
                   <span className="invisible flex h-full items-center justify-center border-r border-transparent pr-4 font-semibold sm:pr-6">
                     Filters:
                   </span>
@@ -667,7 +665,7 @@ export default function PetNamesLanding() {
 
         <div className="container mx-auto flex-1 w-full  px-3 pb-10 pt-8  sm:px-6 sm:pb-14 sm:pt-10 lg:px-10 lg:pb-16 lg:pt-12">
           <div className="mx-auto w-full max-w-[1120px]">
-            <h2 className="m-0 text-left font-serif text-[24px] font-normal tracking-[-0.02em] text-[#3e3733] max-[420px]:text-[22px] sm:text-[34px] lg:text-[41px]">
+            <h2 className="m-0 text-left font-roboto-slab text-[30px] font-normal tracking-[-0.02em] text-[#3e3733] max-[420px]:text-[22px] sm:text-[34px] lg:text-[41px]">
               All pets names
             </h2>
 
@@ -776,20 +774,12 @@ export default function PetNamesLanding() {
                             const isActive =
                               index === middleVisibleIndex && !!petName;
                             const isMiddleSlot = index === middleVisibleIndex;
-                            const slotWrapperClass = isDefinitionOpen
-                              ? isMiddleSlot
-                                ? "flex h-[62px] items-center justify-center"
-                                : "flex h-[48px] items-center justify-center"
-                              : isMiddleSlot
-                                ? "flex h-[52px] items-center justify-center sm:h-[64px] lg:h-[76px] xl:h-[80px]"
-                                : "flex h-[40px] items-center justify-center sm:h-[52px] lg:h-[62px] xl:h-[66px]";
-                            const slotTextClass = isDefinitionOpen
-                              ? isActive
-                                ? "text-[45px] font-semibold leading-none"
-                                : "text-[35px] font-normal leading-none"
-                              : isActive
-                                ? "text-[38px] font-semibold leading-[1.02] sm:text-[50px] lg:text-[62px] xl:text-[64px]"
-                                : "text-[28px] font-normal leading-[1.04] sm:text-[40px] sm:leading-[1.02] lg:text-[50px] xl:text-[54px]";
+                            const slotWrapperClass = isMiddleSlot
+                              ? "flex h-[80px] items-center justify-center"
+                              : "flex h-[60px] items-center justify-center";
+                            const slotTextClass = isActive
+                              ? "font-['Roboto_Slab'] text-[80px] font-normal leading-none"
+                              : "font-roboto-slab-light text-[60px] leading-none";
 
                             if (!petName) {
                               return (
