@@ -1,73 +1,186 @@
-# React + TypeScript + Vite
+# Pet Names Landing Page
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A responsive pet naming experience built with React, TypeScript, Vite, Zustand, and Tailwind CSS.
 
-Currently, two official plugins are available:
+The app lets users:
+- choose pet gender (`Male`, `Female`, `Both`)
+- browse names alphabetically
+- filter names by category groups
+- view additional details for a selected name
+- see related names
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tech Stack
 
-## React Compiler
+- React with Hooks
+- TypeScript
+- Zustand for state management
+- Vite
+- Tailwind CSS
+- ESLint
+- Vitest for automated testing
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Setup
 
-## Expanding the ESLint configuration
+### Requirements
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- Node.js
+- npm
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### Install dependencies
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### Start development server
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run dev
 ```
+
+### Build for production
+
+```bash
+npm run build
+```
+
+### Run linting
+
+```bash
+npm run lint
+```
+
+### Run tests
+
+```bash
+npm run test
+```
+
+## Project Structure
+
+```text
+src/
+  actions/
+    petNames.ts
+    referenceData.ts
+  components/
+    PetNamesLanding.tsx
+  stores/
+    usePetLandingStore.ts
+  utils/
+    petNameFilters.ts
+    petNameFilters.test.ts
+  App.tsx
+  index.css
+  main.tsx
+```
+
+## Architecture
+
+### UI layer
+
+- The main experience is rendered from [src/components/PetNamesLanding.tsx](src/components/PetNamesLanding.tsx).
+- The component handles layout, interactions, and rendering of the landing state and detail state.
+
+### State management
+
+- Global filter state lives in [src/stores/usePetLandingStore.ts](src/stores/usePetLandingStore.ts).
+- Zustand manages:
+  - selected gender
+  - selected filter group
+  - expanded filter group
+  - selected category IDs
+  - selected letter
+
+### Data layer
+
+- [src/actions/petNames.ts](src/actions/petNames.ts) loads and caches pet names.
+- [src/actions/referenceData.ts](src/actions/referenceData.ts) loads and caches letters and categories.
+- API data is served from local JSON files in `public/`.
+
+### Business logic
+
+- [src/utils/petNameFilters.ts](src/utils/petNameFilters.ts) contains reusable name filtering logic.
+- This logic is covered by automated tests in [src/utils/petNameFilters.test.ts](src/utils/petNameFilters.test.ts).
+
+## Performance Strategy
+
+This project uses **lazy loading for names**:
+
+- pet names are not requested on initial page load
+- names are fetched only after a user selects a letter
+- fetched results are cached in memory to avoid repeat network work
+
+This keeps the initial experience lighter while preserving fast follow-up interactions.
+
+## Responsive Behavior
+
+The UI is designed for desktop and tablet layouts, with responsive spacing and typography adjustments for smaller screens.
+
+## Accessibility Notes
+
+The app includes:
+- semantic `button` elements for interactive controls
+- `aria-pressed` for alphabet selection
+- `aria-expanded` for filter expansion state
+- `aria-label` for navigation and share buttons
+
+## Testing
+
+Automated coverage currently includes business-logic testing for name filtering:
+
+- filters by letter
+- filters by gender
+- filters by selected categories
+
+## Assumptions
+
+- The provided JSON files in `public/` are the source of truth for names, categories, and letters.
+- Alphabet browsing is the primary discovery flow, so names are only fetched when a letter is selected.
+- Related names are currently derived from the filtered result set.
+- The current UI prioritizes desktop and tablet behavior as required.
+
+## Git Workflow Recommendation
+
+For safe iteration:
+
+1. make one small change
+2. run tests / build / lint
+3. commit the verified step
+
+Suggested validation sequence:
+
+```bash
+npm run test && npm run build && npm run lint
+```
+
+## Status Against Requirements
+
+### Core requirements
+
+- React with Hooks ✅
+- TypeScript ✅
+- State management ✅
+- npm / Node.js ✅
+- Git-ready project ✅
+- At least one automated test ✅
+
+### Functional requirements
+
+- Pet gender selection ✅
+- Category filtering ✅
+- Alphabetical filtering / searching flow ✅
+- Name details with description ✅
+- Related names ✅
+- Responsive layout ✅
+
+### UX / UI
+
+- Base styling adapted ✅
+- Performance optimization via lazy loading ✅
+
+### Code organization
+
+- Clear separation of UI, store, actions, and utilities ✅
+- Readable and maintainable structure ✅
+

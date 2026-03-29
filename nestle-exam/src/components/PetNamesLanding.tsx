@@ -10,6 +10,7 @@ import {
   type FilterGroup,
   type PetGender,
 } from "../stores/usePetLandingStore";
+import { filterPetNames } from "../utils/petNameFilters";
 
 const genders: PetGender[] = ["Male", "Female", "Both"];
 const filters = [
@@ -97,11 +98,6 @@ const categoriesByFilter: Record<FilterGroup, string[]> = {
     "019c8a34-3605-7035-a765-6369f4a01b7b",
     "019c8a34-35f6-70a9-bda7-5f0eaf8a07d5",
   ],
-};
-
-const genderMap: Record<Exclude<PetGender, "Both">, "M" | "F"> = {
-  Male: "M",
-  Female: "F",
 };
 
 function Chevron({ expanded }: { expanded: boolean }) {
@@ -268,14 +264,17 @@ export default function PetNamesLanding() {
   const [namesError, setNamesError] = useState<string | null>(null);
   const [selectedNameId, setSelectedNameId] = useState<string | null>(null);
   const [isDefinitionOpen, setIsDefinitionOpen] = useState(false);
+  const [nameLoadTrigger, setNameLoadTrigger] = useState(0);
   const wheelDeltaRef = useRef(0);
   const lastWheelTimeRef = useRef(0);
   const lastWheelInputTimeRef = useRef(0);
 
   useEffect(() => {
-    let isMounted = true;
+    if (!nameLoadTrigger || petNames.length) {
+      return;
+    }
 
-    setIsLoadingNames(true);
+    let isMounted = true;
 
     getPetNames()
       .then((response) => {
@@ -302,7 +301,7 @@ export default function PetNamesLanding() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [nameLoadTrigger, petNames.length]);
 
   useEffect(() => {
     let isMounted = true;
@@ -351,69 +350,31 @@ export default function PetNamesLanding() {
   }, []);
 
   const filteredNames = useMemo(() => {
-    if (!selectedLetter) {
-      return [];
-    }
-
-    const normalizedLetter = selectedLetter.toUpperCase();
-    const apiGender =
-      selectedGender === "Both" ? null : genderMap[selectedGender];
-
-    return petNames.filter((petName) => {
-      const matchesLetter = petName.title
-        .trim()
-        .toUpperCase()
-        .startsWith(normalizedLetter);
-
-      if (!matchesLetter) {
-        return false;
-      }
-
-      if (!apiGender) {
-        if (!selectedCategoryIds.length) {
-          return true;
-        }
-
-        return petName.categories.some((categoryId) =>
-          selectedCategoryIds.includes(categoryId),
-        );
-      }
-
-      if (!petName.gender.includes(apiGender)) {
-        return false;
-      }
-
-      if (!selectedCategoryIds.length) {
-        return true;
-      }
-
-      return petName.categories.some((categoryId) =>
-        selectedCategoryIds.includes(categoryId),
-      );
+    return filterPetNames({
+      petNames,
+      selectedLetter,
+      selectedGender,
+      selectedCategoryIds,
     });
   }, [petNames, selectedCategoryIds, selectedGender, selectedLetter]);
 
-  useEffect(() => {
+  const resolvedSelectedNameId = useMemo(() => {
     if (!filteredNames.length) {
-      setSelectedNameId(null);
-      setIsDefinitionOpen(false);
-      return;
+      return null;
     }
 
-    setSelectedNameId((currentSelectedNameId) => {
-      if (
-        currentSelectedNameId &&
-        filteredNames.some((petName) => petName.id === currentSelectedNameId)
-      ) {
-        return currentSelectedNameId;
-      }
+    if (
+      selectedNameId &&
+      filteredNames.some((petName) => petName.id === selectedNameId)
+    ) {
+      return selectedNameId;
+    }
 
-      return filteredNames[Math.min(3, filteredNames.length - 1)].id;
-    });
-  }, [filteredNames]);
+    return filteredNames[Math.min(3, filteredNames.length - 1)].id;
+  }, [filteredNames, selectedNameId]);
 
   const selectedNameIndex = filteredNames.findIndex(
-    (petName) => petName.id === selectedNameId,
+    (petName) => petName.id === resolvedSelectedNameId,
   );
   const visibleNamesCount = isDefinitionOpen
     ? descriptionVisibleNamesCount
@@ -482,7 +443,7 @@ export default function PetNamesLanding() {
       return;
     }
 
-    if (nameId === selectedNameId) {
+    if (nameId === resolvedSelectedNameId) {
       setIsDefinitionOpen(true);
       return;
     }
@@ -497,6 +458,18 @@ export default function PetNamesLanding() {
 
   const handleCategoryToggle = (categoryId: string) => {
     toggleSelectedCategoryId(categoryId);
+  };
+
+  const handleLetterSelection = (letter: string) => {
+    const nextLetter = selectedLetter === letter ? null : letter;
+
+    setSelectedLetter(nextLetter);
+
+    if (nextLetter && !petNames.length && !isLoadingNames) {
+      setNamesError(null);
+      setIsLoadingNames(true);
+      setNameLoadTrigger((currentValue) => currentValue + 1);
+    }
   };
 
   const visibleCategoryOptions = openFilterGroup
@@ -678,11 +651,7 @@ export default function PetNamesLanding() {
                     <button
                       key={letter}
                       type="button"
-                      onClick={() =>
-                        setSelectedLetter(
-                          selectedLetter === letter ? null : letter,
-                        )
-                      }
+                      onClick={() => handleLetterSelection(letter)}
                       aria-pressed={isActive}
                       className={[
                         "flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-medium transition-colors duration-200 sm:h-7 sm:w-7 sm:text-[12px] md:h-8 md:w-8 md:text-[13px] lg:h-9 lg:w-9 lg:text-[15px]",
