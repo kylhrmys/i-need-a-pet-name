@@ -23,7 +23,7 @@ export function NameDetailsPanel({
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -14 }}
       transition={{ duration: 0.24, ease: "easeOut" }}
-      className="mx-auto w-full max-w-[520px] text-left"
+      className="mx-auto w-full max-w-full text-left"
     >
       <div className="flex items-center gap-5 border-b border-[#e1d8d1] pb-6">
         <span className="text-[43px] leading-none text-[#433d39] sm:text-[49px]">
