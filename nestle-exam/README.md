@@ -65,7 +65,19 @@ src/
     petNames.ts
     referenceData.ts
   components/
+    ErrorBoundary.tsx
     PetNamesLanding.tsx
+    pet-landing/
+      AlphabetBar.tsx
+      FilterBar.tsx
+      GenderSelector.tsx
+      HeroState.tsx
+      NameDetailsPanel.tsx
+      NameNavigation.tsx
+      NameScroller.tsx
+      constants.ts
+      helpers.ts
+      icons.tsx
   stores/
     usePetLandingStore.ts
   utils/
@@ -81,7 +93,9 @@ src/
 ### UI layer
 
 - The main experience is rendered from [src/components/PetNamesLanding.tsx](src/components/PetNamesLanding.tsx).
-- The component handles layout, interactions, and rendering of the landing state and detail state.
+- The landing page now acts as a container component.
+- Presentational UI is split into smaller components under [src/components/pet-landing](src/components/pet-landing).
+- [src/components/ErrorBoundary.tsx](src/components/ErrorBoundary.tsx) provides a safe fallback UI for unexpected runtime failures.
 
 ### State management
 

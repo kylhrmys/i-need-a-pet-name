@@ -111,6 +111,10 @@ p {
   font-weight: 300;
 }
 
+.font-roboto-slab {
+  font-family: "Roboto Slab", serif;
+}
+
 code,
 .counter {
   font-family: var(--mono);
