@@ -1,121 +1,130 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useState } from "react";
+import heroImg from "./assets/hero.png";
+import "./App.css";
+
+const genders = ["Male", "Female", "Both"];
+const filters = [
+  "Famous",
+  "Pet's size",
+  "Joyful",
+  "Funny",
+  "Food and drinks",
+  "International",
+  "Others",
+];
+const alphabet = [
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "F",
+  "G",
+  "H",
+  "I",
+  "J",
+  "K",
+  "L",
+  "M",
+  "N",
+  "Ñ",
+  "O",
+  "P",
+  "Q",
+  "R",
+  "S",
+  "T",
+  "U",
+  "V",
+  "W",
+  "X",
+  "Y",
+  "Z",
+];
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [gender, setGender] = useState("Both");
+  const [activeFilter, setActiveFilter] = useState("All");
+  const [selectedLetter, setSelectedLetter] = useState("A");
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <main className="min-h-screen bg-[#f8f7f3] text-[#2d2d2d]">
+      <div className="mx-auto w-full max-w-6xl px-4 py-8 lg:px-8">
+        <section className="mb-8 rounded-xl bg-white p-4 text-center shadow-sm sm:p-6">
+          <h1 className="text-lg font-semibold text-zinc-800 sm:text-xl">
+            Choose your pet’s gender
+          </h1>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+            {genders.map((item) => (
+              <button
+                key={item}
+                onClick={() => setGender(item)}
+                className={`rounded-md px-5 py-2 text-sm font-semibold transition ${gender === item ? "bg-red-600 text-white shadow-md" : "border border-red-400 text-red-600 hover:bg-red-50"}`}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        </section>
 
-      <div className="ticks"></div>
+        <section className="mb-6 flex flex-wrap items-center gap-2 text-sm text-zinc-600">
+          <span className="font-semibold">Filters:</span>
+          {filters.map((item) => (
+            <button
+              key={item}
+              onClick={() => setActiveFilter(item)}
+              className={`rounded-full border px-3 py-1 transition ${activeFilter === item ? "border-red-600 bg-red-50 text-red-700" : "border-zinc-300 hover:bg-zinc-100"}`}
+            >
+              {item}
+            </button>
+          ))}
+        </section>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <section className="mb-8 bg-white p-4 shadow-sm sm:p-6">
+          <h2 className="mb-4 text-2xl font-semibold text-zinc-800">
+            All pets names
+          </h2>
+          <div className="flex flex-wrap items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-2">
+            {alphabet.map((letter) => (
+              <button
+                key={letter}
+                onClick={() => setSelectedLetter(letter)}
+                className={`rounded-full px-3 py-1 text-xs font-medium transition ${selectedLetter === letter ? "bg-red-600 text-white" : "text-zinc-600 hover:bg-zinc-100"}`}
+              >
+                {letter}
+              </button>
+            ))}
+          </div>
+        </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        <section className="relative overflow-hidden rounded-xl bg-white p-6 shadow-sm sm:p-8">
+          <div className="pointer-events-none absolute inset-0 opacity-10">
+            <h1 className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-7xl font-black uppercase tracking-wide text-red-600 opacity-70 sm:text-[8rem]">
+              I NEED A NAME
+            </h1>
+          </div>
+          <div className="relative mx-auto max-w-lg text-center">
+            <img
+              src={heroImg}
+              alt="Pet hero"
+              className="mx-auto h-[300px] w-auto rounded-xl object-cover shadow-lg"
+            />
+            <div className="mt-5 space-y-2 text-center">
+              <p className="text-sm text-zinc-500">
+                Selected gender: <strong>{gender}</strong>
+              </p>
+              <p className="text-sm text-zinc-500">
+                Active filter: <strong>{activeFilter}</strong>
+              </p>
+              <p className="text-sm text-zinc-500">
+                Selected letter: <strong>{selectedLetter}</strong>
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
 }
 
-export default App
+export default App;
