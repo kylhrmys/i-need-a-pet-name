@@ -3,6 +3,7 @@
 A responsive pet naming experience built with React, TypeScript, Vite, Zustand, and Tailwind CSS.
 
 The app lets users:
+
 - choose pet gender (`Male`, `Female`, `Both`)
 - browse names alphabetically
 - filter names by category groups
@@ -120,6 +121,7 @@ The UI is designed for desktop and tablet layouts, with responsive spacing and t
 ## Accessibility Notes
 
 The app includes:
+
 - semantic `button` elements for interactive controls
 - `aria-pressed` for alphabet selection
 - `aria-expanded` for filter expansion state
@@ -183,4 +185,3 @@ npm run test && npm run build && npm run lint
 
 - Clear separation of UI, store, actions, and utilities ✅
 - Readable and maintainable structure ✅
-
